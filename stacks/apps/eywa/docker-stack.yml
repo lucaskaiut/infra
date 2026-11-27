@@ -13,6 +13,7 @@ services:
       - shared_data
     volumes:
       - eywa_storage:/var/www/html/storage/app/public
+      - eywa_private:/var/www/html/storage/app/private
     stop_grace_period: 45s
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/up || exit 1"]
@@ -55,6 +56,7 @@ services:
       - shared_data
     volumes:
       - eywa_storage:/var/www/html/storage/app/public
+      - eywa_private:/var/www/html/storage/app/private
     deploy:
       mode: replicated
       replicas: 1
@@ -78,6 +80,7 @@ services:
       - shared_data
     volumes:
       - eywa_storage:/var/www/html/storage/app/public
+      - eywa_private:/var/www/html/storage/app/private
     deploy:
       mode: replicated
       replicas: 1
@@ -129,6 +132,9 @@ volumes:
   # Uploads do disco "public" (avatares, comprovantes, imagens): compartilhado
   # entre as réplicas e preservado entre deploys.
   eywa_storage:
+  # Disco privado (anexos do chat dos atendimentos): nunca servido pelo nginx,
+  # só via endpoint autenticado da API; preservado entre deploys.
+  eywa_private:
 
 networks:
   edge:
