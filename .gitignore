@@ -93,3 +93,4 @@ stacks/jenkins/keys-nutriflow/
 # knservicos
 stacks/apps/knservicos/.env
 stacks/apps/knservicos/knservicos/
+stacks/jenkins/keys-knservicos/
