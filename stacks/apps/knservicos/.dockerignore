@@ -1,0 +1,15 @@
+.env
+knservicos/.git
+knservicos/.github
+knservicos/.opencode
+knservicos/web
+knservicos/docker
+knservicos/docs
+knservicos/api/.env
+knservicos/api/.env.docker
+knservicos/api/vendor
+knservicos/api/node_modules
+knservicos/api/storage/logs
+knservicos/api/storage/app
+knservicos/api/database/database.sqlite
+knservicos/api/.phpunit.result.cache

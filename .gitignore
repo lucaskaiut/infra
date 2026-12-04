@@ -89,3 +89,7 @@ stacks/jenkins/keys-glicemia/
 stacks/apps/nutriflow/.env
 stacks/apps/nutriflow/nutriflow/
 stacks/jenkins/keys-nutriflow/
+
+# knservicos
+stacks/apps/knservicos/.env
+stacks/apps/knservicos/knservicos/
