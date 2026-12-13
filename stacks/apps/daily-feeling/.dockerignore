@@ -1,0 +1,15 @@
+.env
+daily-feeling/.git
+daily-feeling/.github
+daily-feeling/.opencode
+daily-feeling/web
+daily-feeling/reader
+daily-feeling/docker
+daily-feeling/api/.env
+daily-feeling/api/.env.docker
+daily-feeling/api/vendor
+daily-feeling/api/node_modules
+daily-feeling/api/storage/logs
+daily-feeling/api/storage/app
+daily-feeling/api/database/database.sqlite
+daily-feeling/api/.phpunit.result.cache
