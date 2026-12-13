@@ -32,6 +32,6 @@ def scm = new GitSCM(
 )
 
 def job = j.createProject(WorkflowJob.class, jobName)
-job.setDefinition(new CpsScmFlowDefinition(scm, "ci/jenkins/DeployDaily FeelingWebhook.Jenkinsfile"))
+job.setDefinition(new CpsScmFlowDefinition(scm, "ci/jenkins/DeployDailyFeelingWebhook.Jenkinsfile"))
 job.save()
 println "Job ${jobName} criado. Cria a credencial Secret text com ID daily-feeling-webhook-token antes do primeiro webhook."
