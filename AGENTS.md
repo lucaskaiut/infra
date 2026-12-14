@@ -41,6 +41,20 @@ Do not perform these actions without explicit user approval:
 
 Prefer incremental updates and only recreate affected services.
 
+## Laravel queue workers (Swarm)
+
+Laravel entrypoints often run `php artisan queue:work --max-time=…`, which **exits 0** after the time limit. Swarm `restart_policy.condition: on-failure` does **not** restart that exit, so the worker stays at `0/1` and `/api/health` reports `queue=fail`.
+
+For `worker` (and any long-running job process that exits cleanly on purpose), use:
+
+```yaml
+restart_policy:
+  condition: any
+  delay: 10s
+```
+
+Symptom to check: `docker service ls` shows `*_worker 0/1` while `app` is healthy. Fix live with `docker service update --restart-condition any --force <service>` and persist the YAML so the next deploy does not revert it.
+
 ## Validation Before Commit, Push, Or Deploy
 
 Before commit, push, or deploy, validate what changed:

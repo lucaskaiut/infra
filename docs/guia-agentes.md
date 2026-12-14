@@ -29,6 +29,8 @@ docker stack ls
 docker service ls
 docker network ls | grep infra_
 docker ps --filter name=jenkins
+# Workers Laravel: 0/1 com app healthy → ver AGENTS.md (queue:work --max-time + restart on-failure)
+docker service ls --format '{{.Name}} {{.Replicas}}' | grep _worker
 ```
 
 Validação HTTPS (sem credenciais):
