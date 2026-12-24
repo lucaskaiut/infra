@@ -35,18 +35,37 @@ wait_for_table() {
   return 1
 }
 
+# Marca de migrations aplicadas para esta versão do código: worker, agendador e
+# discadora só sobem depois que o web migrou (evita código novo em schema velho).
+MIGRATIONS_HASH=$(ls database/migrations | md5sum | cut -c1-12)
+MARK="/var/www/html/storage/app/public/.migrated-${MIGRATIONS_HASH}"
+
+wait_for_migrations() {
+  echo "Aguardando migrations da versão ${MIGRATIONS_HASH}..."
+  i=0
+  while [ ! -f "$MARK" ]; do
+    i=$((i + 1))
+    if [ "$i" -gt 300 ]; then
+      echo "Migrations não concluídas em 10 min" >&2
+      exit 1
+    fi
+    sleep 2
+  done
+}
+
 case "$role" in
   worker)
-    wait_for_table jobs
+    wait_for_migrations
     exec su-exec www-data php artisan queue:work --sleep=3 --tries=3 --max-time=3600
     ;;
   scheduler)
-    wait_for_table jobs
-    exec su-exec www-data sh -c 'while true; do php artisan schedule:run --no-interaction; sleep 60; done'
+    wait_for_migrations
+    # schedule:work alinha ao minuto e não pula execuções.
+    exec su-exec www-data php artisan schedule:work --no-interaction
     ;;
   dialer)
     # Discadora: um processo só (réplica única), ciclo de 1 s, sai limpo no SIGTERM.
-    wait_for_table agent_sessions
+    wait_for_migrations
     exec su-exec www-data php artisan dialer:run
     ;;
 esac
@@ -55,9 +74,14 @@ esac
 wait_for_table ""
 
 echo "Rodando migrations (com trava para várias réplicas)..."
-flock /var/www/html/storage/app/public/.migrate.lock \
-  php artisan migrate --force \
-  || echo "AVISO: migrations falharam — o contêiner sobe com o schema atual" >&2
+# Falha na migration derruba o contêiner: o Swarm não promove a versão nova
+# (failure_action: rollback) em vez de rodar código novo em schema velho.
+if ! flock /var/www/html/storage/app/public/.migrate.lock php artisan migrate --force; then
+  echo "ERRO: migrations falharam" >&2
+  exit 1
+fi
+touch "$MARK"
+find /var/www/html/storage/app/public -maxdepth 1 -name '.migrated-*' ! -name ".migrated-${MIGRATIONS_HASH}" -delete 2>/dev/null || true
 
 php artisan optimize:clear --no-interaction >/dev/null 2>&1 || true
 php artisan config:cache --no-interaction >/dev/null 2>&1 || true

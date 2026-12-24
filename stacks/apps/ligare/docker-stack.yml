@@ -99,6 +99,8 @@ services:
     networks:
       - shared_data
       - internal
+    volumes:
+      - ligare_storage:/var/www/html/storage/app
     stop_grace_period: 20s
     deploy:
       # Uma réplica só: o ciclo da discadora não pode rodar em paralelo.

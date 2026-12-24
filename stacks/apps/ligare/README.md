@@ -13,7 +13,7 @@ Stack Swarm `infra-app-ligare` do monorepo `lucaskaiut/ligare`: a API Laravel fi
 |---|---|---|
 | `app` | nginx + php-fpm; roda as migrations no arranque, com trava | 2 |
 | `worker` | fila `database` (importações) | 1 |
-| `scheduler` | `schedule:run` a cada 60 s (reconciliação de chamadas, ramais, limpeza) | 1 |
+| `scheduler` | `schedule:work` (reconciliação de chamadas, ramais, limpeza) | 1 |
 | `dialer` | `php artisan dialer:run`, o power dialer, com ciclo de 1 s. **Uma réplica só** | 1 |
 | `asterisk` | PBX: ramais WebRTC, operadora simulada e tronco Directcall | 1 |
 
@@ -71,6 +71,7 @@ A API sobe em `start-first`. O Asterisk e a discadora sobem em `stop-first`, por
 
 ```bash
 cd ~/infra/stacks/apps/ligare/ligare
+git fetch --unshallow origin main # o clone do deploy é raso (--depth 1)
 git log --oneline | head          # escolha o commit bom
 git checkout <commit>             # HEAD destacado
 cd ~/infra && APP_GIT_BRANCH=<commit> ./ci/deploy-app.sh ligare   # ou rode build + stack deploy manualmente
@@ -108,3 +109,9 @@ curl -s -o /dev/null -w '%{http_code}\n' https://ligare-api.noxtecnologias.com.b
 docker service ls | grep ligare
 docker service logs --since 10m infra-app-ligare_asterisk | grep ligare-sync
 ```
+
+## Proteções
+
+- `TRUSTED_PROXIES=10.0.1.0/24` (a rede `infra_edge`, onde está o Traefik) no `.env`: sem isso todo cliente teria o IP do proxy e o limite de login seria global.
+- `/api/internal` é bloqueado no Traefik (regra do router) e no nginx (pedido com `X-Forwarded-For`), além do token e da checagem na própria aplicação.
+- Worker, agendador e discadora esperam a marca `.migrated-<hash>` gravada pelo `app` depois das migrations. Migration com erro derruba o `app`, e o Swarm faz o rollback.
