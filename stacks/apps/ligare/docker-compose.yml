@@ -1,0 +1,14 @@
+# Usado pelo ci/deploy-app.sh só para o build das imagens (produção roda em Swarm via docker-stack.yml).
+name: infra-app-ligare
+
+services:
+  app:
+    image: local/ligare-api:latest
+    build:
+      context: .
+      dockerfile: image/Dockerfile
+
+  asterisk:
+    image: local/ligare-asterisk:latest
+    build:
+      context: ./ligare/telephony/asterisk

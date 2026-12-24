@@ -1,0 +1,269 @@
+# Stack Swarm do Ligare (API, filas, agendador, discadora e Asterisk).
+# Gerado a partir de stacks/apps/ligare; veja o README.
+services:
+  app:
+    image: local/ligare-api:latest
+    env_file:
+      - .env
+    environment:
+      CONTAINER_ROLE: web
+    networks:
+      edge: {}
+      shared_data: {}
+      internal:
+        aliases: [ligare-app]
+    volumes:
+      - ligare_storage:/var/www/html/storage/app
+    stop_grace_period: 45s
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/up || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+    deploy:
+      mode: replicated
+      replicas: 2
+      update_config:
+        order: start-first
+        parallelism: 1
+        delay: 15s
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+      placement:
+        constraints:
+          - node.role == manager
+      labels:
+        - traefik.enable=true
+        - traefik.docker.network=infra_edge
+        # A rota interna da telefonia (/api/internal) não é publicada.
+        - "traefik.http.routers.ligare-api.rule=Host(`ligare-api.${DOMAIN:?defina DOMAIN no .env da stack}`) && !PathPrefix(`/api/internal`)"
+        - traefik.http.routers.ligare-api.entrypoints=websecure
+        - traefik.http.routers.ligare-api.tls=true
+        - traefik.http.routers.ligare-api.tls.certresolver=letsencrypt
+        - traefik.http.routers.ligare-api.service=ligare-api
+        - traefik.http.services.ligare-api.loadbalancer.server.port=80
+        - traefik.http.services.ligare-api.loadbalancer.healthcheck.path=/up
+        - traefik.http.services.ligare-api.loadbalancer.healthcheck.interval=5s
+        - traefik.http.services.ligare-api.loadbalancer.healthcheck.timeout=4s
+
+  worker:
+    image: local/ligare-api:latest
+    env_file:
+      - .env
+    environment:
+      CONTAINER_ROLE: worker
+    networks:
+      - shared_data
+      - internal
+    volumes:
+      - ligare_storage:/var/www/html/storage/app
+    deploy:
+      replicas: 1
+      # queue:work --max-time sai com 0; "any" mantém a réplica de pé
+      restart_policy:
+        condition: any
+        delay: 10s
+      placement:
+        constraints:
+          - node.role == manager
+
+  scheduler:
+    image: local/ligare-api:latest
+    env_file:
+      - .env
+    environment:
+      CONTAINER_ROLE: scheduler
+    networks:
+      - shared_data
+      - internal
+    volumes:
+      - ligare_storage:/var/www/html/storage/app
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 10s
+      placement:
+        constraints:
+          - node.role == manager
+
+  dialer:
+    image: local/ligare-api:latest
+    env_file:
+      - .env
+    environment:
+      CONTAINER_ROLE: dialer
+    networks:
+      - shared_data
+      - internal
+    stop_grace_period: 20s
+    deploy:
+      # Uma réplica só: o ciclo da discadora não pode rodar em paralelo.
+      replicas: 1
+      update_config:
+        order: stop-first
+      restart_policy:
+        condition: any
+        delay: 5s
+      placement:
+        constraints:
+          - node.role == manager
+
+  asterisk:
+    image: local/ligare-asterisk:latest
+    # Arquivo próprio: o Asterisk não recebe senha do banco nem APP_KEY.
+    env_file:
+      - .env.asterisk
+    networks:
+      edge: {}
+      internal:
+        aliases: [ligare-asterisk]
+    # Só a mídia (RTP/UDP) é publicada, direto no host. AMI (5038) e HTTP (8088)
+    # ficam nas redes internas; o WebSocket dos ramais passa pelo Traefik em /ws.
+    ports:
+      - { target: 10000, published: 10000, protocol: udp, mode: host }
+      - { target: 10001, published: 10001, protocol: udp, mode: host }
+      - { target: 10002, published: 10002, protocol: udp, mode: host }
+      - { target: 10003, published: 10003, protocol: udp, mode: host }
+      - { target: 10004, published: 10004, protocol: udp, mode: host }
+      - { target: 10005, published: 10005, protocol: udp, mode: host }
+      - { target: 10006, published: 10006, protocol: udp, mode: host }
+      - { target: 10007, published: 10007, protocol: udp, mode: host }
+      - { target: 10008, published: 10008, protocol: udp, mode: host }
+      - { target: 10009, published: 10009, protocol: udp, mode: host }
+      - { target: 10010, published: 10010, protocol: udp, mode: host }
+      - { target: 10011, published: 10011, protocol: udp, mode: host }
+      - { target: 10012, published: 10012, protocol: udp, mode: host }
+      - { target: 10013, published: 10013, protocol: udp, mode: host }
+      - { target: 10014, published: 10014, protocol: udp, mode: host }
+      - { target: 10015, published: 10015, protocol: udp, mode: host }
+      - { target: 10016, published: 10016, protocol: udp, mode: host }
+      - { target: 10017, published: 10017, protocol: udp, mode: host }
+      - { target: 10018, published: 10018, protocol: udp, mode: host }
+      - { target: 10019, published: 10019, protocol: udp, mode: host }
+      - { target: 10020, published: 10020, protocol: udp, mode: host }
+      - { target: 10021, published: 10021, protocol: udp, mode: host }
+      - { target: 10022, published: 10022, protocol: udp, mode: host }
+      - { target: 10023, published: 10023, protocol: udp, mode: host }
+      - { target: 10024, published: 10024, protocol: udp, mode: host }
+      - { target: 10025, published: 10025, protocol: udp, mode: host }
+      - { target: 10026, published: 10026, protocol: udp, mode: host }
+      - { target: 10027, published: 10027, protocol: udp, mode: host }
+      - { target: 10028, published: 10028, protocol: udp, mode: host }
+      - { target: 10029, published: 10029, protocol: udp, mode: host }
+      - { target: 10030, published: 10030, protocol: udp, mode: host }
+      - { target: 10031, published: 10031, protocol: udp, mode: host }
+      - { target: 10032, published: 10032, protocol: udp, mode: host }
+      - { target: 10033, published: 10033, protocol: udp, mode: host }
+      - { target: 10034, published: 10034, protocol: udp, mode: host }
+      - { target: 10035, published: 10035, protocol: udp, mode: host }
+      - { target: 10036, published: 10036, protocol: udp, mode: host }
+      - { target: 10037, published: 10037, protocol: udp, mode: host }
+      - { target: 10038, published: 10038, protocol: udp, mode: host }
+      - { target: 10039, published: 10039, protocol: udp, mode: host }
+      - { target: 10040, published: 10040, protocol: udp, mode: host }
+      - { target: 10041, published: 10041, protocol: udp, mode: host }
+      - { target: 10042, published: 10042, protocol: udp, mode: host }
+      - { target: 10043, published: 10043, protocol: udp, mode: host }
+      - { target: 10044, published: 10044, protocol: udp, mode: host }
+      - { target: 10045, published: 10045, protocol: udp, mode: host }
+      - { target: 10046, published: 10046, protocol: udp, mode: host }
+      - { target: 10047, published: 10047, protocol: udp, mode: host }
+      - { target: 10048, published: 10048, protocol: udp, mode: host }
+      - { target: 10049, published: 10049, protocol: udp, mode: host }
+      - { target: 10050, published: 10050, protocol: udp, mode: host }
+      - { target: 10051, published: 10051, protocol: udp, mode: host }
+      - { target: 10052, published: 10052, protocol: udp, mode: host }
+      - { target: 10053, published: 10053, protocol: udp, mode: host }
+      - { target: 10054, published: 10054, protocol: udp, mode: host }
+      - { target: 10055, published: 10055, protocol: udp, mode: host }
+      - { target: 10056, published: 10056, protocol: udp, mode: host }
+      - { target: 10057, published: 10057, protocol: udp, mode: host }
+      - { target: 10058, published: 10058, protocol: udp, mode: host }
+      - { target: 10059, published: 10059, protocol: udp, mode: host }
+      - { target: 10060, published: 10060, protocol: udp, mode: host }
+      - { target: 10061, published: 10061, protocol: udp, mode: host }
+      - { target: 10062, published: 10062, protocol: udp, mode: host }
+      - { target: 10063, published: 10063, protocol: udp, mode: host }
+      - { target: 10064, published: 10064, protocol: udp, mode: host }
+      - { target: 10065, published: 10065, protocol: udp, mode: host }
+      - { target: 10066, published: 10066, protocol: udp, mode: host }
+      - { target: 10067, published: 10067, protocol: udp, mode: host }
+      - { target: 10068, published: 10068, protocol: udp, mode: host }
+      - { target: 10069, published: 10069, protocol: udp, mode: host }
+      - { target: 10070, published: 10070, protocol: udp, mode: host }
+      - { target: 10071, published: 10071, protocol: udp, mode: host }
+      - { target: 10072, published: 10072, protocol: udp, mode: host }
+      - { target: 10073, published: 10073, protocol: udp, mode: host }
+      - { target: 10074, published: 10074, protocol: udp, mode: host }
+      - { target: 10075, published: 10075, protocol: udp, mode: host }
+      - { target: 10076, published: 10076, protocol: udp, mode: host }
+      - { target: 10077, published: 10077, protocol: udp, mode: host }
+      - { target: 10078, published: 10078, protocol: udp, mode: host }
+      - { target: 10079, published: 10079, protocol: udp, mode: host }
+      - { target: 10080, published: 10080, protocol: udp, mode: host }
+      - { target: 10081, published: 10081, protocol: udp, mode: host }
+      - { target: 10082, published: 10082, protocol: udp, mode: host }
+      - { target: 10083, published: 10083, protocol: udp, mode: host }
+      - { target: 10084, published: 10084, protocol: udp, mode: host }
+      - { target: 10085, published: 10085, protocol: udp, mode: host }
+      - { target: 10086, published: 10086, protocol: udp, mode: host }
+      - { target: 10087, published: 10087, protocol: udp, mode: host }
+      - { target: 10088, published: 10088, protocol: udp, mode: host }
+      - { target: 10089, published: 10089, protocol: udp, mode: host }
+      - { target: 10090, published: 10090, protocol: udp, mode: host }
+      - { target: 10091, published: 10091, protocol: udp, mode: host }
+      - { target: 10092, published: 10092, protocol: udp, mode: host }
+      - { target: 10093, published: 10093, protocol: udp, mode: host }
+      - { target: 10094, published: 10094, protocol: udp, mode: host }
+      - { target: 10095, published: 10095, protocol: udp, mode: host }
+      - { target: 10096, published: 10096, protocol: udp, mode: host }
+      - { target: 10097, published: 10097, protocol: udp, mode: host }
+      - { target: 10098, published: 10098, protocol: udp, mode: host }
+      - { target: 10099, published: 10099, protocol: udp, mode: host }
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD-SHELL", "asterisk -rx 'core show uptime' | grep -q 'System uptime'"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      replicas: 1
+      update_config:
+        order: stop-first
+      restart_policy:
+        condition: any
+        delay: 5s
+      placement:
+        constraints:
+          - node.role == manager
+      labels:
+        - traefik.enable=true
+        - traefik.docker.network=infra_edge
+        - "traefik.http.routers.ligare-ws.rule=Host(`ligare-api.${DOMAIN}`) && Path(`/ws`)"
+        - traefik.http.routers.ligare-ws.priority=100
+        - traefik.http.routers.ligare-ws.entrypoints=websecure
+        - traefik.http.routers.ligare-ws.tls=true
+        - traefik.http.routers.ligare-ws.tls.certresolver=letsencrypt
+        - traefik.http.routers.ligare-ws.service=ligare-ws
+        - traefik.http.services.ligare-ws.loadbalancer.server.port=8088
+
+networks:
+  edge:
+    external: true
+    name: infra_edge
+  shared_data:
+    external: true
+    name: infra_shared
+  internal:
+    driver: overlay
+    ipam:
+      config:
+        - subnet: 10.250.37.0/24
+
+volumes:
+  ligare_storage:

@@ -94,3 +94,5 @@ stacks/jenkins/keys-nutriflow/
 stacks/apps/knservicos/.env
 stacks/apps/knservicos/knservicos/
 stacks/jenkins/keys-knservicos/
+stacks/apps/ligare/ligare/
+stacks/apps/ligare/.admin-initial
