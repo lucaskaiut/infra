@@ -115,3 +115,13 @@ docker service logs --since 10m infra-app-ligare_asterisk | grep ligare-sync
 - `TRUSTED_PROXIES=10.0.1.0/24` (a rede `infra_edge`, onde está o Traefik) no `.env`: sem isso todo cliente teria o IP do proxy e o limite de login seria global.
 - `/api/internal` é bloqueado no Traefik (regra do router) e no nginx (pedido com `X-Forwarded-For`), além do token e da checagem na própria aplicação.
 - Worker, agendador e discadora esperam a marca `.migrated-<hash>` gravada pelo `app` depois das migrations. Migration com erro derruba o `app`, e o Swarm faz o rollback.
+
+## Dados de demonstração
+
+Criados com `db:seed --class=DemoDataSeeder` (80 contatos na faixa (41) 90000-xxxx, 3 campanhas, ~180 ligações simuladas, oportunidades e tarefas). Os logins `*.demo@ligare.noxtecnologias.com.br` e a senha estão em `.demo-users` (chmod 600).
+
+- A faixa de demonstração só pode ser discada na operadora simulada (DialPolicy).
+- **Antes de ativar a Directcall e começar a operação real**, apague tudo:
+  `docker exec -it $(docker ps -q -f name=infra-app-ligare_app | head -1) php artisan ligare:demo-purge`
+  e depois `rm .demo-users`.
+- Recriar: `LIGARE_DEMO_PASSWORD=... php artisan db:seed --class=DemoDataSeeder --force` (só com a operadora simulada ativa).
