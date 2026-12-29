@@ -1,0 +1,15 @@
+.env
+falow/.git
+falow/.github
+falow/.opencode
+falow/web
+falow/docker
+falow/docs
+falow/api/.env
+falow/api/.env.docker
+falow/api/vendor
+falow/api/node_modules
+falow/api/storage/logs
+falow/api/storage/app
+falow/api/database/database.sqlite
+falow/api/.phpunit.result.cache

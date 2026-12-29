@@ -402,6 +402,7 @@ Jobs presentes no Jenkins de produção (16):
 | **deploy-nox-cms-webhook** | Webhook push em `main` no repo **nox-cms** → `./ci/deploy-app.sh nox-cms` |
 | **deploy-nox-tasks-webhook** | Webhook push em `main` no repo **nox-tasks** (alterações em `api/`) → `./ci/deploy-app.sh nox-tasks` |
 | **deploy-knservicos-webhook** | Webhook push em `main` no repo **knservicos** (alterações em `api/`) → `./ci/deploy-app.sh knservicos` |
+| **deploy-falow-webhook** | Webhook push em `main` no repo **falow** (alterações em `api/`) → `./ci/deploy-app.sh falow` |
 | **deploy-nutriflow-webhook** | Webhook push em `main` no repo **nutriflow** (alterações em `api/`) → `./ci/deploy-app.sh nutriflow` |
 | **deploy-nox-schduler-webhook** | Webhook push no repo **nox-schduler** → `./ci/deploy-app.sh nox-schduler` |
 | **deploy-plutao-webhook** | Webhook push em `main` no repo **plutao** → `./ci/deploy-app.sh plutao` |

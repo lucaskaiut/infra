@@ -97,3 +97,8 @@ stacks/jenkins/keys-knservicos/
 stacks/apps/ligare/ligare/
 stacks/apps/ligare/.admin-initial
 stacks/apps/ligare/.demo-users
+
+# falow
+stacks/apps/falow/.env
+stacks/apps/falow/falow/
+stacks/jenkins/keys-falow/
