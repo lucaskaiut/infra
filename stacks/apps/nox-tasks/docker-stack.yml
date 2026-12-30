@@ -101,7 +101,6 @@ services:
       resources:
         limits:
           memory: 768M
-          cpus: "1.5"
       restart_policy:
         condition: any
         delay: 10s
