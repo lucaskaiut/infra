@@ -91,8 +91,10 @@ services:
     networks:
       - claude
     read_only: true
-    tmpfs:
-      - /tmp
+    # O Swarm ignora a chave "tmpfs" do serviço; precisa ser um volume deste tipo.
+    volumes:
+      - type: tmpfs
+        target: /tmp
     cap_drop:
       - ALL
     deploy:
