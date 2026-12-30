@@ -400,6 +400,7 @@ Jobs presentes no Jenkins de produção (16):
 | **deploy-monensure-webhook** | Webhook push em `main` no repo **monensure** → `./ci/deploy-app.sh monensure` |
 | **deploy-horus-webhook** | Webhook push em `main` no repo **horus** (alterações em `api/`) → `./ci/deploy-app.sh horus` |
 | **deploy-nox-cms-webhook** | Webhook push em `main` no repo **nox-cms** → `./ci/deploy-app.sh nox-cms` |
+| **deploy-nox-atendente-webhook** | Webhook push em `main` no repo **nox-atendente** (alterações em `api/` ou `docker/prod/`) → `./ci/deploy-app.sh nox-atendente` |
 | **deploy-nox-tasks-webhook** | Webhook push em `main` no repo **nox-tasks** (alterações em `api/`) → `./ci/deploy-app.sh nox-tasks` |
 | **deploy-knservicos-webhook** | Webhook push em `main` no repo **knservicos** (alterações em `api/`) → `./ci/deploy-app.sh knservicos` |
 | **deploy-falow-webhook** | Webhook push em `main` no repo **falow** (alterações em `api/`) → `./ci/deploy-app.sh falow` |
