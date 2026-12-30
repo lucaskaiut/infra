@@ -17,6 +17,11 @@ services:
     volumes:
       - nox_tasks_storage:/var/www/html/storage/app
 
+  claude-runner:
+    image: local/nox-tasks-claude-runner:2.1.358-1
+    build:
+      context: nox-tasks/docker/claude-runner
+
 networks:
   edge:
     external: true

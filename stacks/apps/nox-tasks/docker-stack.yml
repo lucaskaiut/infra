@@ -8,6 +8,7 @@ services:
     networks:
       - edge
       - shared_data
+      - claude
     volumes:
       - nox_tasks_storage:/var/www/html/storage/app
     stop_grace_period: 45s
@@ -50,6 +51,7 @@ services:
       CONTAINER_ROLE: worker
     networks:
       - shared_data
+      - claude
     volumes:
       - nox_tasks_storage:/var/www/html/storage/app
     deploy:
@@ -83,7 +85,33 @@ services:
         constraints:
           - node.role == manager
 
+  # Claude Code isolado: só fala com a internet e com app/worker, nunca com o banco.
+  claude-runner:
+    image: local/nox-tasks-claude-runner:2.1.358-1
+    networks:
+      - claude
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    deploy:
+      mode: replicated
+      replicas: 1
+      resources:
+        limits:
+          memory: 768M
+          cpus: "1.5"
+      restart_policy:
+        condition: any
+        delay: 10s
+      placement:
+        constraints:
+          - node.role == manager
+
 networks:
+  claude:
+    driver: overlay
   edge:
     external: true
     name: infra_edge
