@@ -102,3 +102,7 @@ stacks/apps/ligare/.demo-users
 stacks/apps/falow/.env
 stacks/apps/falow/falow/
 stacks/jenkins/keys-falow/
+
+# nox-atendente
+stacks/apps/nox-atendente/.env
+stacks/apps/nox-atendente/nox-atendente/

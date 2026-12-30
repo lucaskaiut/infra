@@ -1,0 +1,10 @@
+# Usado pelo ci/deploy-app.sh do infra só para montar a imagem. A produção roda
+# em Swarm, pelo docker-stack.yml. O contexto é o clone deste repositório.
+name: infra-app-nox-atendente
+
+services:
+  app:
+    image: local/nox-atendente-api:latest
+    build:
+      context: ./nox-atendente
+      dockerfile: docker/prod/Dockerfile
