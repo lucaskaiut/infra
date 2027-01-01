@@ -106,3 +106,5 @@ stacks/jenkins/keys-falow/
 # nox-atendente
 stacks/apps/nox-atendente/.env
 stacks/apps/nox-atendente/nox-atendente/
+stacks/apps/denovo/.env
+stacks/apps/denovo/denovo/

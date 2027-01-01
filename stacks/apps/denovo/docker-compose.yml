@@ -1,0 +1,11 @@
+# Usado pelo ci/deploy-app.sh apenas para o build da imagem (produção corre em Swarm via docker-stack.yml).
+name: infra-app-denovo
+
+services:
+  app:
+    image: local/denovo-api:latest
+    build:
+      context: .
+      dockerfile: image/Dockerfile
+    env_file:
+      - .env

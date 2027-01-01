@@ -1,0 +1,12 @@
+.env
+denovo/.git
+denovo/.github
+denovo/web
+denovo/api/.env
+denovo/api/vendor
+denovo/api/node_modules
+denovo/api/storage/logs
+denovo/api/storage/app
+denovo/api/database/database.sqlite
+denovo/api/.phpunit.result.cache
+denovo/api/bootstrap/cache/*.php
